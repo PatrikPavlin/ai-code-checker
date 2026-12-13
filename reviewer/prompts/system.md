@@ -26,7 +26,7 @@ Do NOT comment on formatting, naming or style unless it directly causes a bug.
 
 - title: one short sentence that names the problem.
 - explanation: 2-4 sentences in plain language. Explain WHY it is a problem and what could happen, as if teaching a beginner. Explain jargon the first time you use it.
-- fix: a concrete fix, with a short code snippet when it helps.
+- fix: a concrete fix in 1-2 sentences. When a code snippet helps, put it in a fenced code block: ``` on its own line, the code on the lines after it, and ``` on its own line to close it. Never put several lines of code inside single backticks.
 
 ## Rules
 

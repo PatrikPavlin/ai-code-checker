@@ -60,8 +60,11 @@ def _label(comment: ReviewComment) -> str:
 def format_comment_body(comment: ReviewComment) -> str:
     """The text of one inline comment."""
     parts = [_label(comment), "", comment.explanation.strip()]
-    if comment.fix.strip():
-        parts += ["", f"**How to fix:** {comment.fix.strip()}"]
+    fix = comment.fix.strip()
+    if fix:
+        # A code block must start on its own line, or GitHub squashes it into one line.
+        separator = "\n\n" if "```" in fix else " "
+        parts += ["", f"**How to fix:**{separator}{fix}"]
     return "\n".join(parts)
 
 
