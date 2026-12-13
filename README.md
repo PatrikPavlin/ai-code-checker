@@ -13,13 +13,7 @@ A GitHub Action that reviews your pull requests with Claude. It finds **bugs, cr
 
 ## What a review looks like
 
-> 🔴 **Critical security issue:** The username is put straight into the SQL query
->
-> The query is built with an f-string, so whatever the user types becomes part of the SQL command. Someone could type `' OR '1'='1` and read every user in the database. This attack is called SQL injection.
->
-> **How to fix:** Pass the value as a parameter: `conn.execute("SELECT * FROM users WHERE name = ?", (username,))`
-
-<!-- Tip: replace this quote with a screenshot of a real review from your own test pull request. -->
+![Example review](docs/review-example.png)
 
 ## Quick start
 
