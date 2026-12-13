@@ -1,0 +1,35 @@
+# Runs AI Code Checker on this repository's own pull requests.
+# "uses: ./" means "use the action from this repo", so you can test changes
+# before publishing a new version.
+
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# The bot only needs to read code and write review comments.
+permissions:
+  contents: read
+  pull-requests: write
+
+# If you push again while a review is running, cancel the old one.
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository (the local action needs the files)
+        uses: actions/checkout@v4
+
+      - name: AI Code Checker
+        uses: ./
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # model: claude-haiku-5-5
+          # language: Slovene
+          # fail-on-critical: true

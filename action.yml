@@ -1,0 +1,66 @@
+name: "AI Code Checker"
+description: "Reviews pull requests with Claude: finds bugs and security issues and explains them in plain language."
+author: "Patrik Pavlin"
+
+branding:
+  icon: "check-circle"
+  color: "orange"
+
+inputs:
+  anthropic-api-key:
+    description: "Your Anthropic API key. Store it as a repository secret, never in the workflow file."
+    required: true
+  github-token:
+    description: "Token used to read the pull request and post the review. The default works for most repos."
+    required: false
+    default: ${{ github.token }}
+  model:
+    description: "Claude model, for example claude-sonnet-5-5 (default) or claude-haiku-5-5 (cheaper)."
+    required: false
+    default: "claude-sonnet-5-5"
+  language:
+    description: "Language of the review comments, for example English or Slovene."
+    required: false
+    default: "English"
+  fail-on-critical:
+    description: "If true, the check fails when a critical problem is found (can block merging)."
+    required: false
+    default: "false"
+  max-comments:
+    description: "Maximum number of comments per review."
+    required: false
+    default: "10"
+  max-diff-chars:
+    description: "Maximum size of the diff sent to Claude, in characters. Bigger files are skipped and listed."
+    required: false
+    default: "60000"
+  rules-file:
+    description: "Optional file with project-specific review rules, read from the base branch."
+    required: false
+    default: ".review-rules.md"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install AI Code Checker
+      shell: bash
+      run: pip install --quiet --disable-pip-version-check -r "${{ github.action_path }}/requirements.txt"
+
+    - name: Review the pull request
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: python -m reviewer
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        REVIEW_MODEL: ${{ inputs.model }}
+        REVIEW_LANGUAGE: ${{ inputs.language }}
+        REVIEW_FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
+        REVIEW_MAX_COMMENTS: ${{ inputs.max-comments }}
+        REVIEW_MAX_DIFF_CHARS: ${{ inputs.max-diff-chars }}
+        REVIEW_RULES_FILE: ${{ inputs.rules-file }}

@@ -1,0 +1,34 @@
+# Copy this file into your own repository as .github/workflows/ai-review.yml
+# Then add your Anthropic API key as a repository secret named ANTHROPIC_API_KEY
+# (Settings -> Secrets and variables -> Actions -> New repository secret).
+
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: AI Code Checker
+        uses: PatrikPavlin/ai-code-checker@v1
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Optional settings (defaults shown):
+          # model: claude-sonnet-5-5      # or claude-haiku-5-5 to save money
+          # language: English             # or Slovene, German, ...
+          # fail-on-critical: false       # true = the check fails on critical problems
+          # max-comments: 10
+          # max-diff-chars: 60000
+          # rules-file: .review-rules.md

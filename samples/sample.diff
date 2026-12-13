@@ -1,0 +1,37 @@
+diff --git a/app/config.py b/app/config.py
+index 94a63d8..06319d2 100644
+--- a/app/config.py
++++ b/app/config.py
+@@ -1,5 +1,5 @@
+ import os
+ 
+-DEBUG = os.getenv("DEBUG", "false") == "true"
++DEBUG = bool(os.getenv("DEBUG", "false"))
+ TIMEOUT_SECONDS = 30
+ MAX_RETRIES = 3
+diff --git a/app/users.py b/app/users.py
+new file mode 100644
+index 0000000..b74576c
+--- /dev/null
++++ b/app/users.py
+@@ -0,0 +1,20 @@
++import sqlite3
++
++DB_PASSWORD = "admin123"
++
++
++def find_user(conn, username):
++    query = f"SELECT * FROM users WHERE name = '{username}'"
++    return conn.execute(query).fetchone()
++
++
++def average_age(users):
++    total = 0
++    for user in users:
++        total += user["age"]
++    return total / len(users)
++
++
++def get_display_name(conn, username):
++    user = find_user(conn, username)
++    return user[1].title()
